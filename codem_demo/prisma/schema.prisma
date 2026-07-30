@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Folder {
+  id        String   @id @default(uuid())
+  name      String
+  parentId  String?  @map("parent_id")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  parent   Folder?   @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children Folder[]  @relation("FolderHierarchy")
+  documents Document[]
+
+  @@map("folders")
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  folderId   String?  @map("folder_id")
+  title      String
+  content    String   @default("")
+  sourceType String   @default("manual") @map("source_type")
+  sourceUrl  String?  @map("source_url")
+  summary    String?
+  metadata   String   @default("{}") // JSON string (SQLite has no native JSONB)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  folder   Folder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  tags     DocumentTag[]
+  versions DocVersion[]
+
+  @@map("documents")
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  groupName String   @default("default") @map("group_name")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  documents DocumentTag[]
+
+  @@map("tags")
+}
+
+model DocumentTag {
+  documentId String @map("document_id")
+  tagId      String @map("tag_id")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, tagId])
+  @@map("document_tags")
+}
+
+model DocVersion {
+  id         String   @id @default(uuid())
+  documentId String   @map("document_id")
+  content    String
+  versionNo  Int      @map("version_no")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("doc_versions")
+}
