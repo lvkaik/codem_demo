@@ -29,13 +29,20 @@ model Document {
   sourceType String   @default("manual") @map("source_type")
   sourceUrl  String?  @map("source_url")
   summary    String?
-  metadata   String   @default("{}") // JSON string (SQLite has no native JSONB)
+  metadata   String   @default("{}")
+  isFavorite Boolean  @default(false) @map("is_favorite")
+  isPinned   Boolean  @default(false) @map("is_pinned")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  folder   Folder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
-  tags     DocumentTag[]
-  versions DocVersion[]
+  folder      Folder?         @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  tags        DocumentTag[]
+  versions    DocVersion[]
+  embeddings  Embedding[]
+  relations   DocumentRelation[] @relation("DocRelationsFrom")
+  relatedTo   DocumentRelation[] @relation("DocRelationsTo")
+  reviews     ReviewItem[]
+  chatSessions ChatSession[]
 
   @@map("documents")
 }
@@ -44,6 +51,7 @@ model Tag {
   id        String   @id @default(uuid())
   name      String   @unique
   groupName String   @default("default") @map("group_name")
+  color     String   @default("#6b7280")
   createdAt DateTime @default(now()) @map("created_at")
 
   documents DocumentTag[]
@@ -66,10 +74,88 @@ model DocVersion {
   id         String   @id @default(uuid())
   documentId String   @map("document_id")
   content    String
+  title      String
   versionNo  Int      @map("version_no")
   createdAt  DateTime @default(now()) @map("created_at")
 
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@map("doc_versions")
+}
+
+model Embedding {
+  id         String   @id @default(uuid())
+  documentId String   @map("document_id")
+  chunk      String
+  chunkIndex Int      @map("chunk_index")
+  embedding  String   // JSON array as string (SQLite)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("embeddings")
+}
+
+model DocumentRelation {
+  id           String  @id @default(uuid())
+  fromDocId    String  @map("from_doc_id")
+  toDocId      String  @map("to_doc_id")
+  relationType String  @default("related") @map("relation_type") // related | extends | contradicts | supports
+  strength     Float   @default(1.0) // 0-1 confidence
+  isAuto       Boolean @default(false) @map("is_auto")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  fromDoc Document @relation("DocRelationsFrom", fields: [fromDocId], references: [id], onDelete: Cascade)
+  toDoc   Document @relation("DocRelationsTo", fields: [toDocId], references: [id], onDelete: Cascade)
+
+  @@index([fromDocId])
+  @@index([toDocId])
+  @@map("document_relations")
+}
+
+model ReviewItem {
+  id             String   @id @default(uuid())
+  documentId     String   @map("document_id")
+  easeFactor     Float    @default(2.5) @map("ease_factor") // SM-2 ease factor
+  interval       Int      @default(1) // days until next review
+  repetitions    Int      @default(0)
+  nextReviewDate DateTime @default(now()) @map("next_review_date")
+  lastReviewDate DateTime? @map("last_review_date")
+  quality        Int      @default(3) // 0-5 last quality rating
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([nextReviewDate])
+  @@map("review_items")
+}
+
+model ChatSession {
+  id         String   @id @default(uuid())
+  title      String   @default("新对话")
+  documentId String?  @map("document_id") // optional context document
+  folderFilter String? @map("folder_filter")
+  tagFilter   String?  @map("tag_filter")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  document Document?     @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  messages ChatMessage[]
+
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  role      String   // user | assistant
+  content   String
+  sources   String   @default("[]") // JSON array of source doc IDs
+  confidence Float   @default(1.0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("chat_messages")
 }
