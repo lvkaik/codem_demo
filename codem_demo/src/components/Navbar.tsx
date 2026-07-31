@@ -13,6 +13,12 @@ export function Navbar() {
         >
           + 新建文档
         </Link>
+        <Link
+          href="/documents/import"
+          className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          📁 导入文件
+        </Link>
       </div>
     </nav>
   );
