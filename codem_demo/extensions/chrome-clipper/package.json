@@ -1,0 +1,11 @@
+{
+  "name": "chrome-clipper",
+  "version": "1.0.0",
+  "description": "Chrome 扩展开发依赖",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.270"
+  }
+}

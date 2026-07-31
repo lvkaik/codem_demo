@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网页剪藏</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f9fafb;
+    }
+    .header {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: white;
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .content { padding: 20px; }
+    .title-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .title-input:focus { border-color: #3b82f6; }
+    .url-display {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 16px;
+      word-break: break-all;
+      padding: 8px 12px;
+      background: #f3f4f6;
+      border-radius: 6px;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .status.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .status.loading {
+      display: block;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .config-link {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #6b7280;
+      text-decoration: none;
+    }
+    .config-link:hover { color: #3b82f6; }
+  </style>
+</head>
+<body>
+  <div class="header">📚 网页剪藏</div>
+  <div class="content">
+    <input type="text" class="title-input" id="title" placeholder="文档标题（自动提取）" />
+    <div class="url-display" id="url"></div>
+    <button class="btn btn-primary" id="save-btn">保存到知识库</button>
+    <div class="status" id="status"></div>
+    <a href="#" class="config-link" id="config-link">⚙️ 设置 API 地址</a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
