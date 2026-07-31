@@ -19,6 +19,12 @@ export function Navbar() {
         >
           📁 导入文件
         </Link>
+        <Link
+          href="/folders"
+          className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          📂 文件夹
+        </Link>
       </div>
     </nav>
   );
