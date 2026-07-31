@@ -54,8 +54,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         data: {
           documentId: params.id,
           content: existing.content,
-          versionNo: (lastVersion?.versionNo ?? 0) + 1,
-        },
+          title: existing.title,
+        versionNo: (lastVersion?.versionNo ?? 0) + 1,
+      },
       });
     }
 

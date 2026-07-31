@@ -34,7 +34,7 @@ export function sm2Calculate(
   let interval: number;
   if (newReps === 1) interval = 1;
   else if (newReps === 2) interval = 3;
-  else interval = Math.round(interval * easeFactor);
+  else interval = Math.round(3 * easeFactor);
 
   // 更新 ease factor
   const newEF = Math.max(1.3, easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
@@ -44,7 +44,7 @@ export function sm2Calculate(
 
 /** 初始化文档的复习计划 */
 export async function initReviewItem(documentId: string): Promise<void> {
-  const existing = await prisma.reviewItem.findUnique({
+  const existing = await prisma.reviewItem.findFirst({
     where: { documentId },
   });
   if (existing) return;
